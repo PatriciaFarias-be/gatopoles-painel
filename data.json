@@ -1,6 +1,6 @@
 {
-  "atualizado_em": "2026-12-12T11:48:27-03:00",
-  "atualizado_em_br": "12/12/2026 11:48",
+  "atualizado_em": "2026-12-12T11:52:15-03:00",
+  "atualizado_em_br": "12/12/2026 11:52",
   "fotos_recebidas": 3,
   "fotos_detalhe": "12/12/2026, 10:04 e 10:20",
   "cupons_identificados": 4,
@@ -55,6 +55,7 @@
       "emitente": "RYDAN COMERCIAL LTDA",
       "nfce": "105795 série 001",
       "emissao": "30/11/2026",
+      "emissao_iso": "2026-11-30",
       "valor": 17.74,
       "valor_fmt": "R$ 17,74",
       "chave_mascarada": "3526 … 7235",
@@ -62,6 +63,7 @@
       "problema": "",
       "mensagem": "Doação registrada com sucesso. Aguardando processamento pelo sistema.",
       "lancado_em": "12/12/2026 10:29",
+      "lancado_em_iso": "2026-12-12",
       "situacao_fazenda": "Aguardando registro da nota pelo estabelecimento",
       "fazenda_verificado_em": "12/12/2026 11:45",
       "fazenda_classe": "aguardando"
@@ -73,6 +75,7 @@
       "emitente": "XP INFO",
       "nfce": "941 série 001",
       "emissao": "30/11/2026",
+      "emissao_iso": "2026-11-30",
       "valor": 176.5,
       "valor_fmt": "R$ 176,50",
       "chave_mascarada": "3526 … 7582",
@@ -80,6 +83,7 @@
       "problema": "Cupom emitido com CPF do consumidor (não pode ser doado)",
       "mensagem": "",
       "lancado_em": "",
+      "lancado_em_iso": "",
       "situacao_fazenda": "",
       "fazenda_verificado_em": "",
       "fazenda_classe": ""
@@ -91,6 +95,7 @@
       "emitente": "MAGAZINE TORRA TORRA LTDA",
       "nfce": "24757 série 116",
       "emissao": "28/11/2026",
+      "emissao_iso": "2026-11-28",
       "valor": 329.94,
       "valor_fmt": "R$ 329,94",
       "chave_mascarada": "3526 … 9692",
@@ -98,6 +103,7 @@
       "problema": "Cupom emitido com CPF do consumidor (não pode ser doado)",
       "mensagem": "Emitido em contingência.",
       "lancado_em": "",
+      "lancado_em_iso": "",
       "situacao_fazenda": "",
       "fazenda_verificado_em": "",
       "fazenda_classe": ""
@@ -109,6 +115,7 @@
       "emitente": "—",
       "nfce": "5006",
       "emissao": "—",
+      "emissao_iso": "",
       "valor": null,
       "valor_fmt": "—",
       "chave_mascarada": "—",
@@ -116,6 +123,7 @@
       "problema": "",
       "mensagem": "Lançada manualmente pela Patrícia",
       "lancado_em": "08/12/2026",
+      "lancado_em_iso": "2026-12-08",
       "situacao_fazenda": "Aguardando registro da nota pelo estabelecimento",
       "fazenda_verificado_em": "12/12/2026 11:45",
       "fazenda_classe": "aguardando"

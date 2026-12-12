@@ -110,6 +110,24 @@ td .sub{color:var(--muted);font-size:12.5px}
   td .key,td .em,td .sub{white-space:normal;overflow-wrap:anywhere}
   .tablewrap{overflow:visible}
 }
+/* filtros extras */
+.filtros{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 16px;margin:0 0 12px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.fld{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fld .lbl,fieldset.fld legend{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:0}
+fieldset.fld{border:0;margin:0;padding:0;min-width:0}
+fieldset.fld legend{margin-bottom:6px}
+.fld select,.fld input[type=date]{font:inherit;font-size:15px;width:100%;min-width:0;max-width:100%;padding:7px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);min-height:40px}
+.fld select:focus-visible,.fld input[type=date]:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.intervalo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 8px;align-items:center;min-width:0}
+.intervalo label{font-size:13.5px;font-weight:700;color:var(--muted)}
+.filtros-rodape{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin:0 0 14px}
+.mostrando{font-weight:700;font-size:14.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.btn-limpar{font:inherit;font-weight:700;font-size:14px;border:1.5px solid var(--purple);background:var(--card);color:var(--purple-ink);padding:7px 16px;border-radius:999px;cursor:pointer}
+.btn-limpar:hover:not(:disabled){background:var(--soft)}
+.btn-limpar:disabled{opacity:.45;cursor:default;border-color:var(--line);color:var(--muted)}
+.btn-limpar:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.aviso-data{flex-basis:100%;color:var(--chip-problema-fg);font-size:13.5px;font-weight:700;margin:0}
+@media (max-width:480px){.filtros{padding:12px 12px}}
 /* prazos */
 .prazos{border-left:6px solid var(--lime);background:var(--card);border-radius:18px;padding:20px 22px;box-shadow:var(--shadow);border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .prazos strong.hl{display:block;font-size:18px;margin-bottom:8px}
@@ -186,6 +204,45 @@ td .fz-cell{min-width:0}
   <section>
     <h2>Detalhamento dos cupons</h2>
     <div class="toolbar"><div class="seg" id="filters" role="group" aria-label="Filtrar por status"></div></div>
+    <div class="filtros" id="filtros" role="group" aria-label="Mais filtros">
+      <div class="fld">
+        <label class="lbl" for="fFazenda">Situação na Fazenda</label>
+        <select id="fFazenda">
+          <option value="todas">Todas</option>
+          <option value="confirmada">Processada pela Fazenda</option>
+          <option value="aguardando">Aguardando Fazenda</option>
+          <option value="nao_conferida">Não conferida</option>
+          <option value="problema_fazenda">Com problema na Fazenda</option>
+        </select>
+      </div>
+      <fieldset class="fld">
+        <legend>Data de lançamento</legend>
+        <div class="intervalo">
+          <label for="fLancDe">de</label><input type="date" id="fLancDe">
+          <label for="fLancAte">até</label><input type="date" id="fLancAte">
+        </div>
+      </fieldset>
+      <fieldset class="fld">
+        <legend>Data de emissão</legend>
+        <div class="intervalo">
+          <label for="fEmisDe">de</label><input type="date" id="fEmisDe">
+          <label for="fEmisAte">até</label><input type="date" id="fEmisAte">
+        </div>
+      </fieldset>
+      <div class="fld">
+        <label class="lbl" for="fOrigem">Origem</label>
+        <select id="fOrigem">
+          <option value="todas">Todas</option>
+          <option value="foto">Pelo bot</option>
+          <option value="manual">Manual</option>
+        </select>
+      </div>
+    </div>
+    <div class="filtros-rodape">
+      <span class="mostrando" id="mostrando" aria-live="polite">Mostrando … cupons</span>
+      <button type="button" class="btn-limpar" id="limpar">Limpar filtros</button>
+      <p class="aviso-data" id="avisoData" hidden></p>
+    </div>
     <div class="tablewrap">
       <table>
         <thead><tr><th>#</th><th>Foto</th><th>Emitente</th><th>Emissão</th><th class="num">Valor</th><th>Chave de acesso</th><th>Status</th><th>Situação na Fazenda</th><th>Problema / mensagem</th></tr></thead>
@@ -234,6 +291,42 @@ td .fz-cell{min-width:0}
   }
   var NS = "http://www.w3.org/2000/svg";
   var data = null, filtro = "todos";
+  var F = {fazenda:"todas", lancDe:"", lancAte:"", emisDe:"", emisAte:"", origem:"todas"};
+
+  /* datas: compara sempre em AAAA-MM-DD */
+  function brParaIso(s){
+    s = String(s || "").trim();
+    var m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+    if (m) return m[3] + "-" + m[2] + "-" + m[1];
+    m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? m[0] : "";
+  }
+  function dataIso(c, iso, br){ var v = c[iso]; return (typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v)) ? v.slice(0,10) : brParaIso(c[br]); }
+  function noIntervalo(dia, de, ate){
+    if (!de && !ate) return true;
+    if (!dia) return false; /* sem data (ex.: não lançado, ou emissão em branco) fica de fora quando há intervalo */
+    if (de && dia < de) return false;
+    if (ate && dia > ate) return false;
+    return true;
+  }
+  /* grupo da situação na Fazenda para o filtro */
+  function grupoFazenda(c){
+    if (c.status !== "lancado") return "nao_conferida";
+    var k = classeFz(c);
+    if (k === "confirmada") return "confirmada";
+    if (k === "aguardando") return "aguardando";
+    if (k === "recusada" || k === "outro") return "problema_fazenda";
+    return "nao_conferida";
+  }
+  function origemDe(c){ return c.origem === "manual" ? "manual" : "foto"; }
+  function passaExtras(c){
+    if (F.fazenda !== "todas" && grupoFazenda(c) !== F.fazenda) return false;
+    if (F.origem !== "todas" && origemDe(c) !== F.origem) return false;
+    if (!noIntervalo(dataIso(c, "lancado_em_iso", "lancado_em"), F.lancDe, F.lancAte)) return false;
+    if (!noIntervalo(dataIso(c, "emissao_iso", "emissao"), F.emisDe, F.emisAte)) return false;
+    return true;
+  }
+  function temFiltro(){ return filtro !== "todos" || F.fazenda !== "todas" || F.origem !== "todas" || !!(F.lancDe || F.lancAte || F.emisDe || F.emisAte); }
 
   function el(tag, attrs, kids){
     var e = document.createElement(tag);
@@ -352,15 +445,16 @@ td .fz-cell{min-width:0}
   function renderFilters(d){
     var f = document.getElementById("filters");
     f.textContent = "";
-    var opts = [["todos","Todos",d.cupons.length]];
+    var base = d.cupons.filter(passaExtras);
+    var opts = [["todos","Todos",base.length]];
     ["lancado","problema","pendente"].forEach(function(k){
-      var n = d.cupons.filter(function(c){return c.status === k;}).length;
+      var n = base.filter(function(c){return c.status === k;}).length;
       if (k !== "pendente" || n > 0) opts.push([k, LABELS[k], n]);
     });
     if (!opts.some(function(o){return o[0] === filtro;})) filtro = "todos";
     opts.forEach(function(o){
       var btn = el("button",{type:"button","aria-pressed": String(filtro === o[0])},[document.createTextNode(o[1]), el("span",{"class":"ct",text:String(o[2])})]);
-      btn.addEventListener("click", function(){ filtro = o[0]; renderFilters(d); renderRows(d); });
+      btn.addEventListener("click", function(){ filtro = o[0]; atualizar(d); });
       f.appendChild(btn);
     });
   }
@@ -381,9 +475,13 @@ td .fz-cell{min-width:0}
   function renderRows(d){
     var tb = document.getElementById("rows");
     tb.textContent = "";
-    var list = d.cupons.filter(function(c){ return filtro === "todos" || c.status === filtro; });
+    var list = d.cupons.filter(function(c){ return (filtro === "todos" || c.status === filtro) && passaExtras(c); });
+    var mostr = document.getElementById("mostrando");
+    if (mostr) mostr.textContent = "Mostrando " + list.length + " de " + d.cupons.length + (d.cupons.length === 1 ? " cupom" : " cupons");
+    var limpar = document.getElementById("limpar");
+    if (limpar) limpar.disabled = !temFiltro();
     if (!list.length){
-      tb.appendChild(el("tr",null,[el("td",{colspan:9,"class":"empty",text:"Nenhum cupom com este status."})]));
+      tb.appendChild(el("tr",null,[el("td",{colspan:9,"class":"empty",text: temFiltro() ? "Nenhum cupom encontrado com estes filtros." : "Nenhum cupom registrado até agora."})]));
       return;
     }
     list.forEach(function(c){
@@ -405,6 +503,35 @@ td .fz-cell{min-width:0}
     });
   }
 
+  function atualizar(d){ renderFilters(d); renderRows(d); }
+
+  function ligarFiltros(){
+    function liga(id, chave, evt){
+      var e = document.getElementById(id);
+      e.addEventListener(evt, function(){ F[chave] = e.value; if (data) atualizar(data); checarDatas(); });
+    }
+    liga("fFazenda", "fazenda", "change");
+    liga("fOrigem", "origem", "change");
+    liga("fLancDe", "lancDe", "change"); liga("fLancAte", "lancAte", "change");
+    liga("fEmisDe", "emisDe", "change"); liga("fEmisAte", "emisAte", "change");
+    document.getElementById("limpar").addEventListener("click", function(){
+      filtro = "todos";
+      F = {fazenda:"todas", lancDe:"", lancAte:"", emisDe:"", emisAte:"", origem:"todas"};
+      document.getElementById("fFazenda").value = "todas";
+      document.getElementById("fOrigem").value = "todas";
+      ["fLancDe","fLancAte","fEmisDe","fEmisAte"].forEach(function(id){ document.getElementById(id).value = ""; });
+      checarDatas();
+      if (data) atualizar(data);
+    });
+  }
+  function checarDatas(){
+    var av = document.getElementById("avisoData"), msgs = [];
+    if (F.lancDe && F.lancAte && F.lancDe > F.lancAte) msgs.push("Em \"Data de lançamento\", a data inicial é posterior à final.");
+    if (F.emisDe && F.emisAte && F.emisDe > F.emisAte) msgs.push("Em \"Data de emissão\", a data inicial é posterior à final.");
+    av.textContent = msgs.join(" ");
+    av.hidden = !msgs.length;
+  }
+
   function render(d){
     document.getElementById("upd").textContent = d.atualizado_em_br;
     renderMetrics(d); renderFazenda(d); renderDonut(d); renderBars(d); renderFilters(d); renderRows(d);
@@ -420,6 +547,7 @@ td .fz-cell{min-width:0}
       .catch(function(){ if (data) document.getElementById("err").style.display = "block";
         else { document.getElementById("err").textContent = "Não foi possível carregar os dados agora. Tente novamente em instantes."; document.getElementById("err").style.display = "block"; } });
   }
+  ligarFiltros();
   load();
   setInterval(load, 60000);
   document.addEventListener("visibilitychange", function(){ if (!document.hidden) load(); });
