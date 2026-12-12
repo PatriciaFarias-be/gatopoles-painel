@@ -1,0 +1,84 @@
+{
+  "atualizado_em": "2026-12-12T10:51:40-03:00",
+  "atualizado_em_br": "12/12/2026 10:51",
+  "fotos_recebidas": 3,
+  "fotos_detalhe": "12/12/2026, 10:04 e 10:20",
+  "cupons_identificados": 3,
+  "cupons_detalhe": "Fotos 2 e 3 mostram o mesmo cupom; Foto 1 tem 2 cupons",
+  "lancados": 1,
+  "com_problema": 2,
+  "pendentes": 0,
+  "valor_doado": 17.74,
+  "valor_doado_fmt": "R$ 17,74",
+  "status": [
+    {
+      "key": "lancado",
+      "label": "Lançados",
+      "quantidade": 1
+    },
+    {
+      "key": "problema",
+      "label": "Com problema",
+      "quantidade": 2
+    },
+    {
+      "key": "pendente",
+      "label": "Pendentes",
+      "quantidade": 0
+    }
+  ],
+  "problemas_por_tipo": [
+    {
+      "tipo": "Cupom emitido com CPF do consumidor (não pode ser doado)",
+      "quantidade": 2,
+      "emitentes": [
+        "XP INFO (R$ 176,50)",
+        "MAGAZINE TORRA TORRA LTDA (R$ 329,94)"
+      ]
+    }
+  ],
+  "cupons": [
+    {
+      "id": 1,
+      "foto": "Foto 1",
+      "emitente": "RYDAN COMERCIAL LTDA",
+      "nfce": "105795 série 001",
+      "emissao": "30/11/2026",
+      "valor": 17.74,
+      "valor_fmt": "R$ 17,74",
+      "chave_mascarada": "3526 … 7235",
+      "status": "lancado",
+      "problema": "",
+      "mensagem": "Doação registrada com sucesso. Aguardando processamento pelo sistema.",
+      "lancado_em": "12/12/2026 10:29"
+    },
+    {
+      "id": 2,
+      "foto": "Foto 1",
+      "emitente": "XP INFO",
+      "nfce": "941 série 001",
+      "emissao": "30/11/2026",
+      "valor": 176.5,
+      "valor_fmt": "R$ 176,50",
+      "chave_mascarada": "3526 … 7582",
+      "status": "problema",
+      "problema": "Cupom emitido com CPF do consumidor (não pode ser doado)",
+      "mensagem": "",
+      "lancado_em": ""
+    },
+    {
+      "id": 3,
+      "foto": "Fotos 2 e 3 (mesmo cupom)",
+      "emitente": "MAGAZINE TORRA TORRA LTDA",
+      "nfce": "24757 série 116",
+      "emissao": "28/11/2026",
+      "valor": 329.94,
+      "valor_fmt": "R$ 329,94",
+      "chave_mascarada": "3526 … 9692",
+      "status": "problema",
+      "problema": "Cupom emitido com CPF do consumidor (não pode ser doado)",
+      "mensagem": "Emitido em contingência.",
+      "lancado_em": ""
+    }
+  ]
+}
