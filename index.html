@@ -120,6 +120,28 @@ footer .sep{opacity:.5;margin:0 6px}
 .err{display:none;margin:14px 0 0;color:var(--chip-problema-fg);background:var(--chip-problema-bg);padding:8px 14px;border-radius:12px;font-size:14px}
 @media (max-width:980px){.metrics{grid-template-columns:repeat(2,1fr)}.metric:last-child{grid-column:1/-1}.grid2{grid-template-columns:1fr}}
 @media (max-width:480px){.hero{padding:26px 0 76px}.logo-card img{height:64px}.wrap{padding:0 14px}.card{padding:18px}}
+/* conferência na Fazenda */
+.fazenda{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 22px;box-shadow:var(--shadow);border-left:6px solid var(--blue)}
+.fazenda h2{font-size:18px;margin:0 0 12px}
+.fz-items{display:flex;flex-wrap:wrap;gap:10px 26px}
+.fz-item{display:flex;align-items:center;gap:10px;font-weight:700}
+.fz-item .n{font-size:24px;font-weight:800;min-width:1.2em;font-variant-numeric:tabular-nums}
+.fz-item .sw{width:14px;height:14px;border-radius:5px;flex:0 0 auto}
+.fz-note{margin:12px 0 0;color:var(--muted);font-size:14px}
+.fz-note strong{color:var(--text)}
+.fz-verif{margin:4px 0 0;color:var(--muted);font-size:13px}
+.fchip{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:800;font-size:12.5px}
+.fchip.aguardando,.fchip.nao_conferida,.fchip.outro{background:#dff1fe;color:#0b5a8c}
+.fchip.confirmada{background:var(--chip-lancado-bg);color:var(--chip-lancado-fg)}
+.fchip.recusada{background:var(--chip-problema-bg);color:var(--chip-problema-fg)}
+.fz-sit{margin-top:4px;font-size:13.5px}
+td .fz-cell{min-width:0}
+@media (prefers-color-scheme: dark){
+  .fchip.aguardando,.fchip.nao_conferida,.fchip.outro{background:#10344b;color:#8fd3ff}
+}
+@media (max-width:760px){
+  .fazenda{padding:16px 18px}
+}
 </style>
 </head>
 <body>
@@ -140,6 +162,13 @@ footer .sep{opacity:.5;margin:0 6px}
 
   <div class="metrics" id="metrics" aria-label="Resumo"></div>
 
+  <section class="fazenda" id="fazenda" aria-label="Conferência na Fazenda" style="display:none">
+    <h2>Conferência na Fazenda</h2>
+    <div class="fz-items" id="fzItems"></div>
+    <p class="fz-note"><strong>Lançada</strong> = pedido aceito pelo site; a Fazenda só confirma depois que o estabelecimento transmite o cupom, o que pode levar alguns dias.</p>
+    <p class="fz-verif" id="fzVerif"></p>
+  </section>
+
   <section class="grid2">
     <div class="card">
       <h2>Cupons por status</h2>
@@ -159,7 +188,7 @@ footer .sep{opacity:.5;margin:0 6px}
     <div class="toolbar"><div class="seg" id="filters" role="group" aria-label="Filtrar por status"></div></div>
     <div class="tablewrap">
       <table>
-        <thead><tr><th>#</th><th>Foto</th><th>Emitente</th><th>Emissão</th><th class="num">Valor</th><th>Chave de acesso</th><th>Status</th><th>Problema / mensagem</th></tr></thead>
+        <thead><tr><th>#</th><th>Foto</th><th>Emitente</th><th>Emissão</th><th class="num">Valor</th><th>Chave de acesso</th><th>Status</th><th>Situação na Fazenda</th><th>Problema / mensagem</th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
     </div>
@@ -189,6 +218,20 @@ footer .sep{opacity:.5;margin:0 6px}
   var COLORS = {lancado:"#BAEC2C", problema:"#F93C64", pendente:"#2BABFA"};
   var LABELS = {lancado:"Lançados", problema:"Com problema", pendente:"Pendentes"};
   var CHIP = {lancado:"Lançado", problema:"Com problema", pendente:"Pendente"};
+  var FZ_LABEL = {confirmada:"Confirmada pela Fazenda", aguardando:"Lançada (aguardando Fazenda)",
+    nao_conferida:"Lançada (aguardando conferência)", recusada:"Recusada pela Fazenda", outro:"Lançada (situação a verificar)"};
+  var FZ_COLOR = {aguardando:"#2BABFA", confirmada:"#BAEC2C", recusada:"#F93C64"};
+  function semAcento(s){ s = String(s||"").toLowerCase(); return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g,"") : s; }
+  function classeFz(c){
+    if (c.fazenda_classe) return c.fazenda_classe;
+    if (c.status !== "lancado") return "";
+    var t = semAcento(c.situacao_fazenda).trim();
+    if (!t) return "nao_conferida";
+    if (/recusad|cancelad|rejeit/.test(t)) return "recusada";
+    if (/aguard/.test(t)) return "aguardando";
+    if (/registrad|processad|aceit/.test(t)) return "confirmada";
+    return "outro";
+  }
   var NS = "http://www.w3.org/2000/svg";
   var data = null, filtro = "todos";
 
@@ -205,13 +248,49 @@ footer .sep{opacity:.5;margin:0 6px}
   }
   function plural(n, s, p){ return n + " " + (n === 1 ? s : p); }
 
+  function detLancados(d){
+    var ls = d.cupons.filter(function(c){return c.status === "lancado";});
+    if (!ls.length) return "";
+    var conf = ls.filter(function(c){return classeFz(c) === "confirmada";}).length;
+    var rec = ls.filter(function(c){return classeFz(c) === "recusada";}).length;
+    var ag = ls.length - conf - rec;
+    var parts = [];
+    if (conf) parts.push(conf + (conf === 1 ? " confirmada" : " confirmadas") + " pela Fazenda");
+    if (ag) parts.push(ag + " aguardando Fazenda");
+    if (rec) parts.push(rec + (rec === 1 ? " recusada" : " recusadas") + " pela Fazenda");
+    return parts.join(" · ");
+  }
+
+  function renderFazenda(d){
+    var box = document.getElementById("fazenda"), items = document.getElementById("fzItems");
+    items.textContent = "";
+    var ls = d.cupons.filter(function(c){return c.status === "lancado";});
+    if (!ls.length){ box.style.display = "none"; return; }
+    box.style.display = "";
+    var conf = ls.filter(function(c){return classeFz(c) === "confirmada";}).length;
+    var rec = ls.filter(function(c){return classeFz(c) === "recusada";}).length;
+    var ag = ls.length - conf - rec;
+    var list = [["aguardando", ag, "Lançada (aguardando Fazenda)"], ["confirmada", conf, "Confirmada pela Fazenda"]];
+    if (rec) list.push(["recusada", rec, "Recusada pela Fazenda"]);
+    list.forEach(function(it){
+      items.appendChild(el("div",{"class":"fz-item"},[
+        el("span",{"class":"sw",style:"background:"+FZ_COLOR[it[0]]}),
+        el("span",{"class":"n",text:String(it[1])}),
+        el("span",{text:it[2]})
+      ]));
+    });
+    var v = document.getElementById("fzVerif");
+    var ult = d.fazenda && d.fazenda.ultima_verificacao;
+    v.textContent = ult ? "Última conferência no site da Nota Fiscal Paulista: " + ult + " (Brasília)." : "Ainda não houve conferência no site da Nota Fiscal Paulista.";
+  }
+
   function renderMetrics(d){
     var m = document.getElementById("metrics");
     m.textContent = "";
     var items = [
       [String(d.fotos_recebidas), "Fotos recebidas", d.fotos_detalhe || ""],
       [String(d.cupons_identificados), "Cupons identificados", d.cupons_detalhe || ""],
-      [String(d.lancados), "Lançados com sucesso", ""],
+      [String(d.lancados), "Lançados com sucesso", detLancados(d)],
       [String(d.com_problema), "Com problema", ""],
       [d.valor_doado_fmt, "Valor doado", "Soma dos cupons lançados"]
     ];
@@ -289,12 +368,22 @@ footer .sep{opacity:.5;margin:0 6px}
   function td(label, kids, cls){
     return el("td",{"data-l":label,"class":cls||""}, kids);
   }
+  function fazendaCell(c){
+    if (c.status !== "lancado") return [el("span",{"class":"sub",text:"—"})];
+    var cls = classeFz(c), kids = [];
+    kids.push(el("div",null,[el("span",{"class":"fchip "+cls,text:FZ_LABEL[cls] || cls})]));
+    if (c.situacao_fazenda) kids.push(el("div",{"class":"fz-sit",text:c.situacao_fazenda}));
+    else kids.push(el("div",{"class":"fz-sit sub",text:"Ainda não conferida no site da Fazenda"}));
+    if (c.fazenda_verificado_em) kids.push(el("div",{"class":"sub",text:"conferido em " + c.fazenda_verificado_em}));
+    return [el("div",{"class":"fz-cell"},kids)];
+  }
+
   function renderRows(d){
     var tb = document.getElementById("rows");
     tb.textContent = "";
     var list = d.cupons.filter(function(c){ return filtro === "todos" || c.status === filtro; });
     if (!list.length){
-      tb.appendChild(el("tr",null,[el("td",{colspan:8,"class":"empty",text:"Nenhum cupom com este status."})]));
+      tb.appendChild(el("tr",null,[el("td",{colspan:9,"class":"empty",text:"Nenhum cupom com este status."})]));
       return;
     }
     list.forEach(function(c){
@@ -305,11 +394,12 @@ footer .sep{opacity:.5;margin:0 6px}
       tb.appendChild(el("tr",null,[
         td("#",[document.createTextNode(String(c.id))],"num"),
         td("Foto",[document.createTextNode(c.foto || "")]),
-        td("Emitente",[el("div",{"class":"em",text:c.emitente}), c.nfce ? el("div",{"class":"sub",text:"NFC-e " + c.nfce}) : null]),
+        td("Emitente",[el("div",{"class":"em",text:c.emitente}), c.nfce && c.nfce !== "—" ? el("div",{"class":"sub",text:"NFC-e " + c.nfce}) : null]),
         td("Emissão",[document.createTextNode(c.emissao)]),
         td("Valor",[document.createTextNode(c.valor_fmt)],"num"),
         td("Chave",[el("span",{"class":"key",text:c.chave_mascarada})]),
         td("Status",[el("span",{"class":"chip "+c.status,text:CHIP[c.status] || c.status})]),
+        td("Situação na Fazenda", fazendaCell(c)),
         td("Detalhe",msg)
       ]));
     });
@@ -317,7 +407,7 @@ footer .sep{opacity:.5;margin:0 6px}
 
   function render(d){
     document.getElementById("upd").textContent = d.atualizado_em_br;
-    renderMetrics(d); renderDonut(d); renderBars(d); renderFilters(d); renderRows(d);
+    renderMetrics(d); renderFazenda(d); renderDonut(d); renderBars(d); renderFilters(d); renderRows(d);
   }
 
   function load(){

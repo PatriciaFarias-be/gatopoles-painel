@@ -1,11 +1,13 @@
 {
-  "atualizado_em": "2026-12-12T10:51:40-03:00",
-  "atualizado_em_br": "12/12/2026 10:51",
+  "atualizado_em": "2026-12-12T11:48:27-03:00",
+  "atualizado_em_br": "12/12/2026 11:48",
   "fotos_recebidas": 3,
   "fotos_detalhe": "12/12/2026, 10:04 e 10:20",
-  "cupons_identificados": 3,
-  "cupons_detalhe": "Fotos 2 e 3 mostram o mesmo cupom; Foto 1 tem 2 cupons",
-  "lancados": 1,
+  "cupons_identificados": 4,
+  "cupons_de_fotos": 3,
+  "cupons_manuais": 1,
+  "cupons_detalhe": "Fotos 2 e 3 mostram o mesmo cupom; Foto 1 tem 2 cupons; 1 lançado manualmente (sem foto)",
+  "lancados": 2,
   "com_problema": 2,
   "pendentes": 0,
   "valor_doado": 17.74,
@@ -14,7 +16,7 @@
     {
       "key": "lancado",
       "label": "Lançados",
-      "quantidade": 1
+      "quantidade": 2
     },
     {
       "key": "problema",
@@ -27,6 +29,14 @@
       "quantidade": 0
     }
   ],
+  "fazenda": {
+    "confirmadas": 0,
+    "aguardando": 2,
+    "aguardando_fazenda": 2,
+    "nao_conferidas": 0,
+    "recusadas": 0,
+    "ultima_verificacao": "12/12/2026 11:45"
+  },
   "problemas_por_tipo": [
     {
       "tipo": "Cupom emitido com CPF do consumidor (não pode ser doado)",
@@ -40,6 +50,7 @@
   "cupons": [
     {
       "id": 1,
+      "origem": "foto",
       "foto": "Foto 1",
       "emitente": "RYDAN COMERCIAL LTDA",
       "nfce": "105795 série 001",
@@ -50,10 +61,14 @@
       "status": "lancado",
       "problema": "",
       "mensagem": "Doação registrada com sucesso. Aguardando processamento pelo sistema.",
-      "lancado_em": "12/12/2026 10:29"
+      "lancado_em": "12/12/2026 10:29",
+      "situacao_fazenda": "Aguardando registro da nota pelo estabelecimento",
+      "fazenda_verificado_em": "12/12/2026 11:45",
+      "fazenda_classe": "aguardando"
     },
     {
       "id": 2,
+      "origem": "foto",
       "foto": "Foto 1",
       "emitente": "XP INFO",
       "nfce": "941 série 001",
@@ -64,10 +79,14 @@
       "status": "problema",
       "problema": "Cupom emitido com CPF do consumidor (não pode ser doado)",
       "mensagem": "",
-      "lancado_em": ""
+      "lancado_em": "",
+      "situacao_fazenda": "",
+      "fazenda_verificado_em": "",
+      "fazenda_classe": ""
     },
     {
       "id": 3,
+      "origem": "foto",
       "foto": "Fotos 2 e 3 (mesmo cupom)",
       "emitente": "MAGAZINE TORRA TORRA LTDA",
       "nfce": "24757 série 116",
@@ -78,7 +97,28 @@
       "status": "problema",
       "problema": "Cupom emitido com CPF do consumidor (não pode ser doado)",
       "mensagem": "Emitido em contingência.",
-      "lancado_em": ""
+      "lancado_em": "",
+      "situacao_fazenda": "",
+      "fazenda_verificado_em": "",
+      "fazenda_classe": ""
+    },
+    {
+      "id": 4,
+      "origem": "manual",
+      "foto": "Manual (sem foto)",
+      "emitente": "—",
+      "nfce": "5006",
+      "emissao": "—",
+      "valor": null,
+      "valor_fmt": "—",
+      "chave_mascarada": "—",
+      "status": "lancado",
+      "problema": "",
+      "mensagem": "Lançada manualmente pela Patrícia",
+      "lancado_em": "08/12/2026",
+      "situacao_fazenda": "Aguardando registro da nota pelo estabelecimento",
+      "fazenda_verificado_em": "12/12/2026 11:45",
+      "fazenda_classe": "aguardando"
     }
   ]
 }
