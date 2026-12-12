@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Doações de cupons fiscais · Associação Gatópoles</title>
+<meta name="description" content="Painel de acompanhamento das doações de cupons fiscais para a Associação Gatópoles na Nota Fiscal Paulista.">
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+:root{
+  --purple:#AA1EF7; --lime:#BAEC2C; --pink:#F93C64; --blue:#2BABFA;
+  --bg:#faf7ff; --card:#ffffff; --text:#1d1530; --muted:#6b6280; --line:#e9e2f5; --soft:#f4ecff;
+  --purple-ink:#8a12cc; --shadow:0 1px 2px rgba(60,20,100,.06),0 8px 24px rgba(120,30,200,.07);
+  --chip-lancado-bg:#BAEC2C; --chip-lancado-fg:#1f2a05;
+  --chip-problema-bg:#fde3e9; --chip-problema-fg:#a3122f;
+  --chip-pendente-bg:#dff1fe; --chip-pendente-fg:#0b5a8c;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#140d1f; --card:#1e1530; --text:#f4eefc; --muted:#a99cc2; --line:#33264d; --soft:#2a1d42;
+    --purple-ink:#d58ffb; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);
+    --chip-problema-bg:#4a1626; --chip-problema-fg:#ff9db1;
+    --chip-pendente-bg:#10344b; --chip-pendente-fg:#8fd3ff;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Nunito","Nunito Sans",ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.5;font-size:16px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+/* hero */
+.hero{background:linear-gradient(120deg,var(--purple) 0%,#c23bd9 45%,var(--pink) 100%);color:#fff;position:relative;overflow:hidden;padding:36px 0 84px}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;opacity:.18;pointer-events:none}
+.hero:before{width:380px;height:380px;background:var(--lime);right:-90px;top:-150px}
+.hero:after{width:240px;height:240px;background:var(--blue);left:-70px;bottom:-130px}
+.hero .wrap{position:relative;display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.logo-card{background:#fff;border-radius:22px;padding:12px 18px;box-shadow:0 10px 30px rgba(50,0,90,.25);flex:0 0 auto}
+.logo-card img{display:block;height:84px;width:auto;max-width:100%}
+.hero h1{margin:0;font-size:clamp(24px,4vw,38px);line-height:1.15;font-weight:800;letter-spacing:-.01em}
+.hero p{margin:8px 0 0;opacity:.95;max-width:62ch}
+.hero .eyebrow{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.9;margin-bottom:6px}
+.updated{display:inline-flex;align-items:center;gap:8px;margin-top:16px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:6px 14px;border-radius:999px;font-size:14px;font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 0 rgba(186,236,44,.7);animation:pulse 2.2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(186,236,44,0)}100%{box-shadow:0 0 0 0 rgba(186,236,44,0)}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}}
+main{margin-top:-56px;position:relative}
+/* metrics */
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.metric{background:var(--card);border-radius:18px;padding:18px 18px 16px;box-shadow:var(--shadow);border:1px solid var(--line);border-top:5px solid var(--purple)}
+.metric:nth-child(2){border-top-color:var(--blue)}
+.metric:nth-child(3){border-top-color:var(--lime)}
+.metric:nth-child(4){border-top-color:var(--pink)}
+.metric:nth-child(5){border-top-color:var(--purple)}
+.metric .v{font-size:clamp(26px,3.4vw,36px);font-weight:800;line-height:1.1;letter-spacing:-.02em}
+.metric .l{font-weight:700;margin-top:6px;font-size:15px}
+.metric .d{color:var(--muted);font-size:13px;margin-top:2px}
+/* sections */
+section{margin-top:28px}
+h2{font-size:21px;margin:0 0 14px;font-weight:800;letter-spacing:-.01em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{background:var(--card);border-radius:20px;padding:22px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.card h2{font-size:18px}
+/* donut */
+.donut-row{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+.donut{width:190px;height:190px;flex:0 0 auto}
+.donut text{fill:var(--text);font-family:inherit}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:10px;flex:1;min-width:150px}
+.legend li{display:flex;align-items:center;gap:10px;font-weight:600}
+.legend .sw{width:14px;height:14px;border-radius:5px;flex:0 0 auto}
+.legend .n{margin-left:auto;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+/* bars */
+.bar{margin-bottom:18px}
+.bar:last-child{margin-bottom:0}
+.bar .top{display:flex;justify-content:space-between;gap:12px;font-weight:700;margin-bottom:6px}
+.bar .top .c{color:var(--muted);white-space:nowrap}
+.bar .track{height:16px;background:var(--soft);border-radius:999px;overflow:hidden}
+.bar .fill{height:100%;background:linear-gradient(90deg,var(--purple),#c23bd9);border-radius:999px;transition:width .6s ease}
+.bar .meta{color:var(--muted);font-size:13px;margin-top:6px}
+/* filter + table */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-weight:700;font-size:14px;border:1.5px solid var(--line);background:var(--card);color:var(--text);padding:7px 14px;border-radius:999px;cursor:pointer}
+.seg button .ct{color:var(--muted);margin-left:6px;font-variant-numeric:tabular-nums}
+.seg button[aria-pressed="true"]{background:var(--purple);border-color:var(--purple);color:#fff}
+.seg button[aria-pressed="true"] .ct{color:#fff;opacity:.85}
+.seg button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.tablewrap{overflow-x:auto;border-radius:16px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;min-width:860px;font-size:14.5px}
+th{text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:12px 14px;background:var(--soft);white-space:nowrap}
+td{padding:14px;border-top:1px solid var(--line);vertical-align:top}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td .em{font-weight:700}
+td .sub{color:var(--muted);font-size:12.5px}
+.key{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;white-space:nowrap}
+.chip{display:inline-block;padding:3px 11px;border-radius:999px;font-weight:800;font-size:12.5px;white-space:nowrap}
+.chip.lancado{background:var(--chip-lancado-bg);color:var(--chip-lancado-fg)}
+.chip.problema{background:var(--chip-problema-bg);color:var(--chip-problema-fg)}
+.chip.pendente{background:var(--chip-pendente-bg);color:var(--chip-pendente-fg)}
+.empty{padding:26px;text-align:center;color:var(--muted)}
+@media (max-width:760px){
+  table{min-width:0;width:100%;display:block}
+  thead{display:none}
+  tbody{display:block}
+  tr{display:block;padding:14px;border-top:1px solid var(--line)}
+  tr:first-child{border-top:0}
+  td{display:flex;flex-direction:column;align-items:stretch;gap:2px;border:0;padding:8px 0 4px;text-align:left;min-width:0;max-width:100%;overflow-wrap:anywhere}
+  td:before{content:attr(data-l);display:block;color:var(--muted);font-size:12px;letter-spacing:.05em;text-transform:uppercase;font-weight:700;text-align:left}
+  td.num{text-align:left}
+  td .key,td .em,td .sub{white-space:normal;overflow-wrap:anywhere}
+  .tablewrap{overflow:visible}
+}
+/* prazos */
+.prazos{border-left:6px solid var(--lime);background:var(--card);border-radius:18px;padding:20px 22px;box-shadow:var(--shadow);border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.prazos strong.hl{display:block;font-size:18px;margin-bottom:8px}
+.prazos ul{margin:10px 0 0;padding-left:20px}
+.prazos li{margin:6px 0}
+footer{margin:40px 0 28px;color:var(--muted);font-size:13px;text-align:center;line-height:1.7}
+footer .sep{opacity:.5;margin:0 6px}
+.err{display:none;margin:14px 0 0;color:var(--chip-problema-fg);background:var(--chip-problema-bg);padding:8px 14px;border-radius:12px;font-size:14px}
+@media (max-width:980px){.metrics{grid-template-columns:repeat(2,1fr)}.metric:last-child{grid-column:1/-1}.grid2{grid-template-columns:1fr}}
+@media (max-width:480px){.hero{padding:26px 0 76px}.logo-card img{height:64px}.wrap{padding:0 14px}.card{padding:18px}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="logo-card"><img src="logo.png" alt="Logo Gatópoles: gatinho preto em uma casinha verde, ao lado do nome gatópoles em roxo" width="1940" height="540"></div>
+    <div>
+      <div class="eyebrow">Painel de acompanhamento das doações</div>
+      <h1>Doações de cupons fiscais para a Associação Gatópoles</h1>
+      <p>Cupons fiscais (NFC-e) em papel lançados como doação na Nota Fiscal Paulista para a entidade (CNPJ 26.308.667/0001-40).</p>
+      <div class="updated"><span class="dot" aria-hidden="true"></span><span>Atualizado em <span id="upd">…</span> (Brasília)</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="err" id="err" role="status">Não foi possível atualizar agora; mostrando os últimos dados carregados.</div>
+
+  <div class="metrics" id="metrics" aria-label="Resumo"></div>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>Cupons por status</h2>
+      <div class="donut-row">
+        <svg class="donut" id="donut" viewBox="0 0 42 42" role="img" aria-label="Gráfico de rosca com a quantidade de cupons por status"></svg>
+        <ul class="legend" id="legend"></ul>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Problemas por tipo</h2>
+      <div id="bars"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Detalhamento dos cupons</h2>
+    <div class="toolbar"><div class="seg" id="filters" role="group" aria-label="Filtrar por status"></div></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>#</th><th>Foto</th><th>Emitente</th><th>Emissão</th><th class="num">Valor</th><th>Chave de acesso</th><th>Status</th><th>Problema / mensagem</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Prazos</h2>
+    <div class="prazos">
+      <strong class="hl">Cupons de novembro: lançar até 14/12/2026 às 23h.</strong>
+      O site da Nota Fiscal Paulista ficará fora do ar de 14/12/2026 às 23h até 04/01/2027 por volta das 13h.
+      <ul>
+        <li>Cada cupom deve ser registrado até o dia 20 do mês seguinte à emissão.</li>
+        <li>Por causa da indisponibilidade do site, os cupons emitidos em novembro precisam ser lançados até 14/12 às 23h.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  Painel de acompanhamento mantido por Patrícia Farias<span class="sep">·</span>não é um site oficial da Gatópoles<br>
+  Chaves de acesso exibidas parcialmente e nenhum CPF é mostrado<span class="sep">·</span>a página se atualiza sozinha a cada minuto
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var COLORS = {lancado:"#BAEC2C", problema:"#F93C64", pendente:"#2BABFA"};
+  var LABELS = {lancado:"Lançados", problema:"Com problema", pendente:"Pendentes"};
+  var CHIP = {lancado:"Lançado", problema:"Com problema", pendente:"Pendente"};
+  var NS = "http://www.w3.org/2000/svg";
+  var data = null, filtro = "todos";
+
+  function el(tag, attrs, kids){
+    var e = document.createElement(tag);
+    if (attrs) for (var k in attrs){ if (k === "text") e.textContent = attrs[k]; else e.setAttribute(k, attrs[k]); }
+    (kids||[]).forEach(function(c){ if (c) e.appendChild(c); });
+    return e;
+  }
+  function svg(tag, attrs){
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+  function plural(n, s, p){ return n + " " + (n === 1 ? s : p); }
+
+  function renderMetrics(d){
+    var m = document.getElementById("metrics");
+    m.textContent = "";
+    var items = [
+      [String(d.fotos_recebidas), "Fotos recebidas", d.fotos_detalhe || ""],
+      [String(d.cupons_identificados), "Cupons identificados", d.cupons_detalhe || ""],
+      [String(d.lancados), "Lançados com sucesso", ""],
+      [String(d.com_problema), "Com problema", ""],
+      [d.valor_doado_fmt, "Valor doado", "Soma dos cupons lançados"]
+    ];
+    items.forEach(function(it){
+      m.appendChild(el("div",{"class":"metric"},[
+        el("div",{"class":"v",text:it[0]}), el("div",{"class":"l",text:it[1]}), it[2] ? el("div",{"class":"d",text:it[2]}) : null
+      ]));
+    });
+  }
+
+  function renderDonut(d){
+    var s = document.getElementById("donut"), lg = document.getElementById("legend");
+    s.textContent = ""; lg.textContent = "";
+    var total = d.status.reduce(function(a,x){return a + x.quantidade;},0);
+    s.appendChild(svg("circle",{cx:21,cy:21,r:15.9155,fill:"none","stroke":"currentColor","stroke-opacity":".12","stroke-width":6}));
+    var offset = 25; // start at top
+    if (total > 0){
+      d.status.forEach(function(x){
+        if (!x.quantidade) return;
+        var pct = x.quantidade / total * 100;
+        var c = svg("circle",{cx:21,cy:21,r:15.9155,fill:"none",stroke:COLORS[x.key],"stroke-width":6,
+          "stroke-dasharray": Math.max(pct - 0.8, 0.1) + " " + (100 - Math.max(pct - 0.8, 0.1)),
+          "stroke-dashoffset": offset});
+        var t = svg("title",{}); t.textContent = LABELS[x.key] + ": " + x.quantidade; c.appendChild(t);
+        s.appendChild(c);
+        offset -= pct;
+      });
+    }
+    var t1 = svg("text",{x:21,y:21.5,"text-anchor":"middle","font-size":8,"font-weight":800}); t1.textContent = String(total);
+    var t2 = svg("text",{x:21,y:27,"text-anchor":"middle","font-size":3.2,"font-weight":700,opacity:.65}); t2.textContent = total === 1 ? "cupom" : "cupons";
+    s.appendChild(t1); s.appendChild(t2);
+    d.status.forEach(function(x){
+      lg.appendChild(el("li",null,[
+        el("span",{"class":"sw",style:"background:"+COLORS[x.key]}),
+        el("span",{text:LABELS[x.key]}),
+        el("span",{"class":"n",text:String(x.quantidade)})
+      ]));
+    });
+  }
+
+  function renderBars(d){
+    var b = document.getElementById("bars");
+    b.textContent = "";
+    if (!d.problemas_por_tipo.length){
+      b.appendChild(el("div",{"class":"empty",text:"Nenhum problema registrado até agora."}));
+      return;
+    }
+    var max = Math.max.apply(null, d.problemas_por_tipo.map(function(p){return p.quantidade;}));
+    d.problemas_por_tipo.forEach(function(p){
+      var fill = el("div",{"class":"fill",style:"width:"+Math.round(p.quantidade/max*100)+"%"});
+      b.appendChild(el("div",{"class":"bar"},[
+        el("div",{"class":"top"},[el("span",{text:p.tipo}), el("span",{"class":"c",text:plural(p.quantidade,"cupom","cupons")})]),
+        el("div",{"class":"track"},[fill]),
+        p.emitentes && p.emitentes.length ? el("div",{"class":"meta",text:p.emitentes.join(" · ")}) : null
+      ]));
+    });
+  }
+
+  function renderFilters(d){
+    var f = document.getElementById("filters");
+    f.textContent = "";
+    var opts = [["todos","Todos",d.cupons.length]];
+    ["lancado","problema","pendente"].forEach(function(k){
+      var n = d.cupons.filter(function(c){return c.status === k;}).length;
+      if (k !== "pendente" || n > 0) opts.push([k, LABELS[k], n]);
+    });
+    if (!opts.some(function(o){return o[0] === filtro;})) filtro = "todos";
+    opts.forEach(function(o){
+      var btn = el("button",{type:"button","aria-pressed": String(filtro === o[0])},[document.createTextNode(o[1]), el("span",{"class":"ct",text:String(o[2])})]);
+      btn.addEventListener("click", function(){ filtro = o[0]; renderFilters(d); renderRows(d); });
+      f.appendChild(btn);
+    });
+  }
+
+  function td(label, kids, cls){
+    return el("td",{"data-l":label,"class":cls||""}, kids);
+  }
+  function renderRows(d){
+    var tb = document.getElementById("rows");
+    tb.textContent = "";
+    var list = d.cupons.filter(function(c){ return filtro === "todos" || c.status === filtro; });
+    if (!list.length){
+      tb.appendChild(el("tr",null,[el("td",{colspan:8,"class":"empty",text:"Nenhum cupom com este status."})]));
+      return;
+    }
+    list.forEach(function(c){
+      var msg = [];
+      if (c.problema) msg.push(el("div",{text:c.problema}));
+      if (c.mensagem) msg.push(el("div",{"class": c.problema ? "sub" : "",text:c.mensagem}));
+      if (c.lancado_em) msg.push(el("div",{"class":"sub",text:"Lançado em " + c.lancado_em}));
+      tb.appendChild(el("tr",null,[
+        td("#",[document.createTextNode(String(c.id))],"num"),
+        td("Foto",[document.createTextNode(c.foto || "")]),
+        td("Emitente",[el("div",{"class":"em",text:c.emitente}), c.nfce ? el("div",{"class":"sub",text:"NFC-e " + c.nfce}) : null]),
+        td("Emissão",[document.createTextNode(c.emissao)]),
+        td("Valor",[document.createTextNode(c.valor_fmt)],"num"),
+        td("Chave",[el("span",{"class":"key",text:c.chave_mascarada})]),
+        td("Status",[el("span",{"class":"chip "+c.status,text:CHIP[c.status] || c.status})]),
+        td("Detalhe",msg)
+      ]));
+    });
+  }
+
+  function render(d){
+    document.getElementById("upd").textContent = d.atualizado_em_br;
+    renderMetrics(d); renderDonut(d); renderBars(d); renderFilters(d); renderRows(d);
+  }
+
+  function load(){
+    fetch("data.json?_=" + Date.now(), {cache:"no-store"})
+      .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(d){
+        document.getElementById("err").style.display = "none";
+        if (!data || data.atualizado_em !== d.atualizado_em || JSON.stringify(data) !== JSON.stringify(d)){ data = d; render(d); }
+      })
+      .catch(function(){ if (data) document.getElementById("err").style.display = "block";
+        else { document.getElementById("err").textContent = "Não foi possível carregar os dados agora. Tente novamente em instantes."; document.getElementById("err").style.display = "block"; } });
+  }
+  load();
+  setInterval(load, 60000);
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) load(); });
+})();
+</script>
+</body>
+</html>
